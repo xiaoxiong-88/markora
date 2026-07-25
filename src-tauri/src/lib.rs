@@ -9,7 +9,10 @@ mod watcher;
 
 use search::SearchState;
 use std::sync::Mutex;
-use tauri::{Emitter, Manager, RunEvent};
+#[allow(unused_imports)]
+use tauri::Emitter;
+#[allow(unused_imports)]
+use tauri::{Manager, RunEvent};
 use watcher::WatcherState;
 
 /// File paths delivered by the OS "Open With" mechanism (macOS `Opened` run
@@ -56,7 +59,8 @@ pub fn run() {
         .expect("error while building Markora");
 
     app.run(|handle, event| {
-        // macOS "Open With" / dropping a file onto the dock icon.
+        // macOS / iOS / Android "Open With" / dropping a file onto the dock icon.
+        #[cfg(any(target_os = "macos", target_os = "ios", target_os = "android"))]
         if let RunEvent::Opened { urls } = event {
             let paths: Vec<String> = urls
                 .iter()
@@ -78,5 +82,8 @@ pub fn run() {
                 let _ = window.set_focus();
             }
         }
+
+        // Avoid unused variable warnings on Windows / Linux
+        let _ = (handle, event);
     });
 }
